@@ -1,5 +1,34 @@
 %% 雷达参数设置
-function parameter = generateParameter()
+% profile：'sim1843'   = 仿真数据 / IWR1843+DCA1000 默认采集配置（默认）
+%          'coloradar' = ColoRadar 真实数据集，参数由 convertColoradarADC 从
+%                        calib/single_chip/waveform_cfg.txt 推导后存进 coloradar_params.mat
+function parameter = generateParameter(profile)
+
+    if nargin < 1
+        profile = 'sim1843';
+    end
+
+    switch profile
+        case 'sim1843'
+            parameter = sim1843Params();
+        case 'coloradar'
+            parameter = coloradarParams();
+        otherwise
+            error('未知参数档案：%s', profile);
+    end
+end
+
+function parameter = coloradarParams()
+    matFile = fullfile(fileparts(mfilename('fullpath')), 'coloradar_params.mat');
+    if ~isfile(matFile)
+        error(['缺少 coloradar_params.mat。先用 convertColoradarADC 转换 ColoRadar 的一帧数据，' ...
+               '它会按数据集自带的 calib 推导并写出该参数文件。']);
+    end
+    S = load(matFile);
+    parameter = S.parameter;
+end
+
+function parameter = sim1843Params()
  
     parameter.c = 3e8;                                  %光速
     

@@ -1,8 +1,10 @@
 clear;close all;clc;
 
 %% 雷达参数（使用mmWave Studio默认参数）
+% 档案切换：'sim1843' = 仿真/1843 默认配置；'coloradar' = ColoRadar 真实数据集
+profile = 'sim1843';
 global parameter;
-parameter = generateParameter();
+parameter = generateParameter(profile);
 Range_Res=parameter.c/(2*parameter.BandwidthValid);  %距离分辨率
 Range_Index=Range_Res*(1:parameter.rangeBin);
 Speed_Res=parameter.lambda/(2*parameter.dopplerBin*parameter.Tc);
@@ -12,7 +14,15 @@ global frame;
 frame = 1;  %第frame帧
 
 %% 读取原始ADC数据
-fname='C:\ti\mmwave_studio_02_01_01_00\mmWaveStudio\PostProc\adc_data.bin';
+% 实测数据路径：C:\ti\mmwave_studio_02_01_01_00\mmWaveStudio\PostProc\adc_data.bin
+% sim1843   -> generateRawADC.m 仿真生成的数据
+% coloradar -> convertColoradarADC.m 从 ColoRadar 真实数据集转换出的数据
+switch profile
+    case 'coloradar'
+        fname = fullfile(fileparts(mfilename('fullpath')),'adc_data_real.bin');
+    otherwise
+        fname = fullfile(fileparts(mfilename('fullpath')),'adc_data.bin');
+end
 data_radar=DCA1000_Read_Data(fname);
 
 %% 距离FFT
