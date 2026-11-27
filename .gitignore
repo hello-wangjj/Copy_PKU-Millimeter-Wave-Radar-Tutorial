@@ -10,3 +10,7 @@ color-radar/azinke-coloradar/.venv/
 Basic Mmwave Signal Processing/adc_data.bin
 Basic Mmwave Signal Processing/adc_data_real.bin
 Basic Mmwave Signal Processing/coloradar_params.mat
+
+# ---- Python 字节码（paper-analyzer 产物目录会生成）----
+__pycache__/
+*.pyc

@@ -1,0 +1,121 @@
+[
+  {
+    "tag": "Figure 1.",
+    "page": 2,
+    "kind": "raster",
+    "n_rects": 1,
+    "file": "assets/figure1.png",
+    "clip_pt": [
+      301.61,
+      176.33,
+      528.2,
+      399.76
+    ],
+    "px": [
+      693,
+      684
+    ]
+  },
+  {
+    "tag": "Figure 2.",
+    "page": 3,
+    "kind": "raster",
+    "n_rects": 1,
+    "file": "assets/figure2.png",
+    "clip_pt": [
+      49.02,
+      516.19,
+      292.83,
+      702.89
+    ],
+    "px": [
+      746,
+      571
+    ]
+  },
+  {
+    "tag": "Figure 3.",
+    "page": 3,
+    "kind": "raster",
+    "n_rects": 1,
+    "file": "assets/figure3.png",
+    "clip_pt": [
+      301.61,
+      53.27,
+      541.31,
+      223.92
+    ],
+    "px": [
+      734,
+      523
+    ]
+  },
+  {
+    "tag": "Figure 4.",
+    "page": 4,
+    "kind": "raster",
+    "n_rects": 1,
+    "file": "assets/figure4.png",
+    "clip_pt": [
+      49.02,
+      53.27,
+      289.07,
+      254.33
+    ],
+    "px": [
+      735,
+      616
+    ]
+  },
+  {
+    "tag": "Figure 5.",
+    "page": 4,
+    "kind": "raster",
+    "n_rects": 1,
+    "file": "assets/figure5.png",
+    "clip_pt": [
+      49.02,
+      267.73,
+      290.68,
+      459.47
+    ],
+    "px": [
+      740,
+      586
+    ]
+  },
+  {
+    "tag": "Figure 6.",
+    "page": 5,
+    "kind": "raster",
+    "n_rects": 6,
+    "file": "assets/figure6.png",
+    "clip_pt": [
+      49.02,
+      53.27,
+      541.15,
+      363.44
+    ],
+    "px": [
+      1505,
+      949
+    ]
+  },
+  {
+    "tag": "Figure 7.",
+    "page": 6,
+    "kind": "vector",
+    "n_rects": 169,
+    "file": "assets/figure7.png",
+    "clip_pt": [
+      49.02,
+      64.04,
+      277.58,
+      636.92
+    ],
+    "px": [
+      700,
+      1752
+    ]
+  }
+]

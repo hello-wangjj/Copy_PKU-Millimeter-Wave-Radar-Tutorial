@@ -1,0 +1,101 @@
+[
+  {
+    "tag": "Figure 1.",
+    "page": 2,
+    "block_bbox": [
+      303.61,
+      378.78,
+      524.16,
+      397.76
+    ],
+    "text": "Figure 1. The sensor rig used to collect our dataset. Each sensor is labeled and its local coordinate frame is noted."
+  },
+  {
+    "tag": "Table 1.",
+    "page": 3,
+    "block_bbox": [
+      51.02,
+      295.14,
+      208.14,
+      303.67
+    ],
+    "text": "Table 1. Parameters of the radar sensors"
+  },
+  {
+    "tag": "Figure 2.",
+    "page": 3,
+    "block_bbox": [
+      51.02,
+      650.53,
+      290.83,
+      700.89
+    ],
+    "text": "Figure 2. Example result of the 2D FFT run on a frame of data for a single antenna. Note the horizontal band of returns at Doppler velocity bin 0 represent stat"
+  },
+  {
+    "tag": "Figure 3.",
+    "page": 3,
+    "block_bbox": [
+      303.61,
+      192.48,
+      539.31,
+      221.92
+    ],
+    "text": "Figure 3. Layer (a) shows an example of virtual antenna array synthesis created from the logical antenna layout (b) from a TI AWR1843 patch antenna array (c)."
+  },
+  {
+    "tag": "Figure 4.",
+    "page": 4,
+    "block_bbox": [
+      51.02,
+      212.43,
+      287.07,
+      252.33
+    ],
+    "text": "Figure 4. Data cube format for a complete frame of radar data for a multiple virtual antennas. Each box represents a single complex ADC sample and each 2D matri"
+  },
+  {
+    "tag": "Figure 5.",
+    "page": 4,
+    "block_bbox": [
+      51.02,
+      428.03,
+      288.68,
+      457.47
+    ],
+    "text": "Figure 5. Example result of the angle of arrival FFT. Note the clear intensity peak visible at 8m range and +25◦azimuth. The Doppler velocity dimension is not s"
+  },
+  {
+    "tag": "Table 2.",
+    "page": 4,
+    "block_bbox": [
+      303.61,
+      176.19,
+      522.33,
+      184.72
+    ],
+    "text": "Table 2. Amount of data in time collected at each location"
+  },
+  {
+    "tag": "Figure 6.",
+    "page": 5,
+    "block_bbox": [
+      51.02,
+      331.99,
+      539.15,
+      361.44
+    ],
+    "text": "Figure 6. Examples of various environments this dataset covers including (a) Intelligent Robotics Lab (b) Engineering Center hallways (c) Boulder Creek Path whe"
+  },
+  {
+    "tag": "Figure 7.",
+    "page": 6,
+    "block_bbox": [
+      51.02,
+      615.94,
+      275.58,
+      634.92
+    ],
+    "text": "Figure 7. Structure of the zip ﬁles for each sequence in the dataset."
+  }
+]
