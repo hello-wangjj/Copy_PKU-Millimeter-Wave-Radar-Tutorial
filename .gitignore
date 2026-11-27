@@ -1,0 +1,12 @@
+# ---- ColoRadar 数据集：体积大，不入库 ----
+color-radar/*.zip
+color-radar/12_21_2020_ec_hallways_run0/
+
+# ---- azinke-coloradar：虚拟环境不入库 ----
+# （走 dataset/ 的两个目录联接已由该子仓自带的 .gitignore 排除：dataset/* 且 !dataset/*.json）
+color-radar/azinke-coloradar/.venv/
+
+# ---- 脚本生成的中间产物 ----
+Basic Mmwave Signal Processing/adc_data.bin
+Basic Mmwave Signal Processing/adc_data_real.bin
+Basic Mmwave Signal Processing/coloradar_params.mat
