@@ -87,20 +87,15 @@ uv run --no-project --with numpy --with matplotlib --with opencv-python python c
 | 参数档案 | 两个 profile 都要跑一遍（`sim1843` 回归 + `coloradar` 新档），确认原流程未被破坏 |
 | 文档/README | 里面的每条命令、每个数字都要能落回一次真实执行或一次文件读取 |
 
-已知基线（可用于回归对照）：`sim1843` 三目标 1.56/2.93/4.49 m、速度 0.09/0.85/−0.47 m/s；`frame_500` 行人 9.75 m、+1.24 m/s 为全场最强峰。
+已知基线（可用于回归对照，`sim1843` 档案）：三目标距离 1.56/2.93/4.49 m、速度 0.094/0.815/−0.501 m/s；角度受 TDM 慢时间相位影响会偏离真值（0.8 m/s 的目标偏 +2.1°、−0.5 m/s 偏 −1.5°，**属预期行为**，见 LessonLearn 坑 #11）。`frame_500` 行人 9.75 m、+1.24 m/s 为全场最强峰。
 
-## 6. 已知坑（别再踩）
+## 6. 已知坑
 
-| # | 位置 | 事实 |
-|---|---|---|
-| 1 | `demo.m` 方位 FFT | 只取 `speed_profile(n,m,1:8)`，而多普勒循环只填 `k=1:rxNum`（4 通道），5–8 恒为零 → 方位谱被展宽 |
-| 2 | `demo.m` 角度轴 | `Azimuth_Index` 是 FFT bin 线性轴（−90:89），真实角度需 `asin(k/90)` 标定，热力图刻度整体偏 |
-| 3 | ColoRadar 帧编号 | `frame_0.bin … frame_1046.bin` 不补零，**按字符串排序必错**，须按数值排 |
-| 4 | 单芯片 heatmap | 每 bin 两个 float（强度、径向速度），静止 bin 的速度恰好为 0 —— 不是"文件损坏" |
-| 5 | 单芯片点云 | 变长二进制，点数 = 字节数/4/5；frame_0 为 45 点，x ∈ [0.05, 11.02] m |
-| 6 | 3 TX TDM | 同一发射通道相邻 chirp 间隔 = `numTx ×(idle+ramp_end)` = 390 µs，不是 130 µs；速度刻度全靠这个 |
-| 7 | azinke 工具 | `--codename` 必须配 `-o`；numpy ≥ 2.0 会因 `np.row_stack` 崩（已本地修） |
-| 8 | 大数据解压 | 4 GB zip 解压后 5.82 GB；只要 ADC 就只抽 `single_chip/adc_samples`（785 MB），别整包解 |
+坑的**唯一权威记录**在 `LessonLearn/2026-12-01_毫米波雷达教程仓踩坑_格式与算法陷阱汇编.md`：分「数据格式 / 算法实现 / 坐标轴与单位 / 工具链 / 跨文件一致性 / 重构自伤」六类，每条带现象、根因、可复现验证方式与修复状态。
+
+- 新发现的坑**追加到该文件**，不写进本文件（避免同一事实两处定义）。
+- 动手改这几份 `.m` 之前，先扫「数据格式类」与「坐标轴类」两节。
+- `STUDY_PLAN.md` §8 只保留学习任务的勾选状态，事实口径以 LessonLearn 为准。
 
 ## 7. 文档分工（避免重复定义）
 
@@ -110,7 +105,8 @@ uv run --no-project --with numpy --with matplotlib --with opencv-python python c
 | `STUDY_PLAN.md` | 路线图 + 进度 + 坑清单状态（**进度唯一权威**） |
 | `NOTES.md` | 推导、实验记录、疑问池（原始笔记，不追求排版） |
 | `Basic Mmwave Signal Processing/README.md` | 该目录文件索引 + 仿真/真实数据两条入口的用法 |
-| `color-radar/README.md` | 数据集说明：目录、格式、参数、解压、与教程衔接、已知坑 |
+| `color-radar/README.md` | 数据集说明：目录、格式、参数、解压、与教程衔接；坑只给指针，事实见 `LessonLearn/` |
+| `LessonLearn/` | 全部已知坑的事实、根因与验证方式（**唯一权威**） |
 
 写文档的红线：**不在多处重复定义同一事实**，需要时引用路径。
 

@@ -42,7 +42,7 @@ zip 里 5187 个非空文件，解压后 **5.82 GB**（约 5960 MB）：
 | `single_chip/heatmaps/data/heatmap_N.bin` | 1042 | 524,288 B | float32，**每个 bin 两个数：(强度, 径向速度 m/s)**，range 变化最快，依次 range=64 → azimuth=64 → elevation=16。实测：强度最大 22567、速度绝对值中位数 0.41 m/s，静止 bin 的速度恰为 0。角度刻度见 `calib/single_chip/heatmap_cfg.txt`（弧度），距离 bin 宽 0.1249 m |
 | `single_chip/pointclouds/data/radar_pointcloud_N.bin` | 1047 | 760–900 B 变长 | float32 五列 `x, y, z, 强度, 径向速度`，点数 = 字节数/4/5。实测 frame_0 共 45 点，x ∈ [0.05, 11.02] m（走廊长度约 12 m，吻合） |
 | `cascade/adc_samples/data/frame_N.bin` | 523（0–522） | 3,145,728 B | 级联雷达原始 ADC。int16，`[tx=12, rx=16, chirp=16, sample=256, I/Q]` |
-| `cascade/heatmaps/data/heatmap_N.bin` | 520（0–519 连续） | 4,194,304 B | float32，`[el=32, az=128, range=128, 2]`。距离 bin 宽 **0.0593 m**（`calib/cascade/heatmap_cfg.txt` 的 `range_bin_width`）→ 量程 7.59 m，**注意论文 Table 1 的 0.117 m / 15 m 是它的 2 倍，见第 7 节坑 4** |
+| `cascade/heatmaps/data/heatmap_N.bin` | 520（0–519 连续） | 4,194,304 B | float32，`[el=32, az=128, range=128, 2]`。距离 bin 宽 **0.0593 m**（`calib/cascade/heatmap_cfg.txt` 的 `range_bin_width`）→ 量程 7.59 m，**注意论文 Table 1 的 0.117 m / 15 m 是它的 2 倍，见 LessonLearn 坑 #28** |
 | `lidar/pointclouds/lidar_pointcloud_N.bin` | 998 | 1,048,576 B 定长 | float32，`65536 × [x, y, z, 强度]`；实测每帧约 65,038 个有效点，其余补零 |
 | `imu/imu_data.txt` | — | 964 KB | 10,468 行 × 6 列：加速度 `ax ay az`、角速度 `gx gy gz` |
 | `groundtruth/groundtruth_poses.txt` | — | 106 KB | 985 行 × 7 列：位置 `x y z` + 四元数 `qx qy qz qw` |
@@ -180,23 +180,10 @@ uv run --no-project --with numpy --with matplotlib --with opencv-python python -
 
 ## 7. 已知坑
 
-1. 帧编号不补零（`frame_0.bin` … `frame_1046.bin`），按字符串排序必错。
-2. `heatmap_cfg.txt` 里的角度是**弧度**、且是按 asin 均匀采样的，不是等间隔角度。
-3. demo.m 自身有两个偏差（与数据无关）：多普勒循环只填了前 `rxNum`=4 个通道，方位 FFT 取的 1:8 里
-   后 4 个恒为零；`Azimuth_Index` 是 FFT bin 线性轴（真实角度要 `asin(k/90)` 标定）。所以热力图方位
-   会被展宽、刻度也偏。
-4. **级联雷达距离轴以 `calib/cascade/heatmap_cfg.txt` 的 `range_bin_width = 0.0593 m` 为准，不要照论文 Table 1。**
-   - `cascade/waveform_cfg.txt` 给出 `num_adc_samples_per_chirp=256`、`adc_sample_frequency=8 MHz`，
-     算出 ΔR = c/(2·S·N_s/f_s) = **0.0593 m**，与 `range_bin_width` 的 0.0592943951488 **逐位相同**；
-     128 个距离 bin × 0.0593 = **7.59 m** 量程。→ **交付的级联数据是自洽的。**
-   - 论文 Table 1 级联行写 0.117 m / 15 m，**恰好都是交付值的 2 倍**（0.117/0.0593 = 1.97，15/7.59 = 1.98），
-     说明表 1 描述的是另一套 profile（很可能 `f_s = 16 MHz`）。照表 1 建距离轴会整体偏 2 倍。
-   - 另注：`cascade/waveform_cfg.txt` 里 `ramp_end_time = 4e-11 s`、`adc_start_time = 6.0` 是异常字段值，
-     **别用它们推时间轴**；但用「采样点数 ÷ 采样率」推距离 bin 宽是对的（已被 `range_bin_width` 反证）。
-5. **论文 Table 1 单芯片「最大距离 12 m」在本仓数据上无解**：IF 奈奎斯特 7.994 m（= 64 bin × 0.1249 m）、
-   采样点数上限 15.988 m（= 128 × 0.1249 m），都不是 12。**实用值就是热力图的 7.99 m。**
-   论文 Fig.5 的极坐标图径向上限接近 16 m，与交付的 64 个距离 bin 不一致——那张图产自另一套处理链，
-   别拿它当量程依据。
+本数据集相关的坑——帧编号不补零、`heatmap_cfg.txt` 的角度是弧度且按 asin 采样、级联距离轴该用 `range_bin_width = 0.0593 m` 而非论文 Table 1、单芯片「12 m 最大距离」在本仓数据上无解、`demo.m` 自身的通道数与角度轴偏差——**统一记录在**
+[`LessonLearn/2026-12-01_毫米波雷达教程仓踩坑_格式与算法陷阱汇编.md`](../LessonLearn/2026-12-01_毫米波雷达教程仓踩坑_格式与算法陷阱汇编.md) 的「一、数据格式类」与「八、ColoRadar 数据集专项」两节，本节不再重复抄写。
+
+最要紧的一条仍在此提一句：**级联距离轴以 `range_bin_width = 0.0593 m` 为准（128 bin → 7.59 m），不要照论文 Table 1 的 0.117 m / 15 m。**
 
 ## 8. 许可与引用
 
