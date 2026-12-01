@@ -36,7 +36,7 @@ function parameter = sim1843Params()
 
     parameter.Tr = 60e-6;                               %扫频时间
     parameter.Idle_time = 100e-6;                       %空闲时间
-    parameter.Tc = parameter.Tr+parameter.Idle_time;    %Chirp之间的间隔
+    parameter.TcSlot = parameter.Tr+parameter.Idle_time; %单个 chirp 时隙（TDM 下每个 TX 占一个时隙）
     parameter.Samples = 256;                            %采样点
     parameter.Fs = 10e6;                                %采样率
     parameter.Tframe_set = 80e-3;                       % 帧周期
@@ -46,8 +46,8 @@ function parameter = sim1843Params()
     parameter.dopplerBin = parameter.Chirps;            %dopplerbin
 
     parameter.Slope = 29.982e12;                            %chirp斜率
-    parameter.Bandwidth = parameter.Slope * parameter.Tr ;  %发射信号有效带宽
-    parameter.BandwidthValid = parameter.Samples/parameter.Fs*parameter.Slope;  %发射信号带宽
+    parameter.Bandwidth = parameter.Slope * parameter.Tr ;  %扫频带宽（整个 ramp 扫过的带宽）
+    parameter.BandwidthValid = parameter.Samples/parameter.Fs*parameter.Slope;  %有效带宽（ADC 采样窗内实际扫过的带宽）
     parameter.centerFreq = parameter.stratFreq + parameter.Bandwidth / 2;       %中心频率
     parameter.lambda = parameter.c / parameter.centerFreq;  %波长
 
@@ -55,6 +55,7 @@ function parameter = sim1843Params()
     parameter.rxAntenna = ones(1,4); %接收天线个数
     parameter.txNum = length(parameter.txAntenna);
     parameter.rxNum = length(parameter.rxAntenna);
+    parameter.Tc = parameter.txNum*parameter.TcSlot;    %同一 TX 的相邻 chirp 间隔（TDM 下 = txNum*时隙，速度刻度全靠这个）
     parameter.virtualAntenna = length(parameter.txAntenna) * length(parameter.rxAntenna);
     parameter.angleBin = 180;            %anglebin
     

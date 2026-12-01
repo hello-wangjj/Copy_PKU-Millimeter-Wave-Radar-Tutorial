@@ -19,20 +19,20 @@ t = linspace(0,T*numChirps*numCPI,N); % time axis, one frame
 t_onePulse = 0:dt:dt*numADC-dt;
 numTX = 1;
 numRX = 8;
-Vmax = lambda/(T*4); % Max Unamb velocity m/s
+Vmax = lambda/(T*4); % Max Unamb velocity m/s（T 是同一 TX 的相邻 chirp 间隔；TDM-MIMO 下应为 numTX*T，量程随 numTX 缩小）
 DFmax = 1/2*PRF; % = Vmax/(c/fc/2); % Max Unamb Dopp Freq
 dR = c/(2*BW); % range resol
 Rmax = F*c/(2*slope); % TI's MIMO Radar doc
 Rmax2 = c/2/PRF; % lecture 2.3
 dV = lambda/(2*numChirps*T); % velocity resol, lambda/(2*framePeriod)
 d_rx = lambda/2; % dist. between rxs
-d_tx = 4*d_rx; % dist. between txs
+d_tx = numRX*d_rx; % dist. between txs（取 numRX*d_rx，虚拟阵才能拼成连续等间隔阵列）
 
 N_Dopp = numChirps; % length of doppler FFT
 N_range = numADC; % length of range FFT
 N_azimuth = numTX*numRX;
 R = 0:dR:Rmax-dR; % range axis
-V = linspace(-Vmax, Vmax, numChirps); % Velocity axis
+V = (-numChirps/2:numChirps/2-1)*dV; % Velocity axis: numChirps 个 bin，间距 dV，范围 [-Vmax, Vmax-dV)
 ang_ax = -90:90; % angle axis
 
 %% Targets
@@ -197,8 +197,8 @@ figure
 imagesc(V,R,20*log10(abs(RDMs(:,:,1,1))/max(max(abs(RDMs(:,:,1,1))))));
 colormap(jet(256))
 % set(gca,'YDir','normal')
-clim = get(gca,'clim');
-caxis([clim(1)/2 0])
+cl = get(gca,'CLim');
+set(gca,'CLim',[cl(1)/2 0])
 xlabel('Velocity (m/s)');
 ylabel('Range (m)');
 
@@ -220,10 +220,11 @@ title('CA-CFAR')
 
 %% Angle Estimation - FFT
 
-rangeFFT = fft(RDC(:,1:numChirps,:),N_range);
+rangeFFT = fft(RDC(:,1:numChirps,:),N_range);            % 距离维 FFT
+RDM = fftshift(fft(rangeFFT,N_Dopp,2),2);                % 速度维 FFT -> [距离 × 多普勒 × 通道]
 
 angleFFT = fftshift(fft(rangeFFT,length(ang_ax),3),3);
-range_az = squeeze(sum(angleFFT,2)); % range-azimuth map
+range_az = squeeze(sum(abs(angleFFT),2)); % range-azimuth map：跨 chirp 取非相干和（复数求和会抵消运动目标）
 range_az = flip(range_az,2);
 
 figure
@@ -238,7 +239,7 @@ doas = zeros(K,181); % direction of arrivals
 figure
 hold on; grid on;
 for i = 1:K
-    doas(i,:) = fftshift(fft(rangeFFT(cfar_ranges(i),cfar_dopps(i),:),181));
+    doas(i,:) = fftshift(fft(squeeze(RDM(cfar_ranges(i),cfar_dopps(i),:)),181));
     plot(ang_ax,10*log10(abs(doas(i,:))))
 end
 xlabel('Azimuth Angle')
@@ -246,7 +247,7 @@ ylabel('dB')
 
 %% Angle Estimation - MUSIC Pseudo Spectrum
 
-d = 0.5;
+d = d_rx/lambda; % 归一化阵元间距（d_rx = λ/2 -> 0.5）
 M = numCPI; % # of snapshots
 
 for k=1:length(ang_ax)
@@ -326,4 +327,3 @@ imagesc(ang_ax,R,20*log10(abs(range_az_music)./max(abs(range_az_music(:)))));
 xlabel('Azimuth')
 ylabel('Range (m)')
 title('MUSIC Range-Angle Map')
-clim = get(gca,'clim');

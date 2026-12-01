@@ -107,7 +107,8 @@ function convertColoradarADC(runDir, calibDir, frameIdx)
 
     %% 6. 推导参数并存盘
     Tc = chirpTime(cfg, numTx);
-    parameter = buildParameter(numTx, numRx, nSample, nChirp, fs, slope, f0, Tc);
+    rampEnd = getCfg(cfg, {'ramp_end_time', 'ramp_end'}, []);
+    parameter = buildParameter(numTx, numRx, nSample, nChirp, fs, slope, f0, Tc, rampEnd);
     save(fullfile(here, 'coloradar_params.mat'), 'parameter');
 
     expected = parameter.Samples * parameter.Chirps * parameter.virtualAntenna * 2;
@@ -160,10 +161,11 @@ function Tc = chirpTime(cfg, numTx)
         Tc = numTx * (idle + rampEnd);
     else
         Tc = 0.1 / nChirp;
+        fprintf('警告：waveform_cfg 缺 idle_time 或 ramp_end_time，Tc 回退为 10Hz 帧率反推值 %.3g s，速度刻度可能整体错误\n', Tc);
     end
 end
 
-function p = buildParameter(numTx, numRx, nSample, nChirp, fs, slope, f0, Tc)
+function p = buildParameter(numTx, numRx, nSample, nChirp, fs, slope, f0, Tc, rampEnd)
     p = struct();
     p.c = 3e8;
     p.stratFreq = f0;
@@ -177,8 +179,13 @@ function p = buildParameter(numTx, numRx, nSample, nChirp, fs, slope, f0, Tc)
     p.Chirps = nChirp;
     p.dopplerBin = nChirp;
     p.Slope = slope;
-    p.Bandwidth = slope * p.Tr;
-    p.BandwidthValid = p.Tr * slope;
+    p.BandwidthValid = p.Tr * slope;           % 有效带宽：ADC 采样窗内扫过的带宽
+    if isempty(rampEnd)
+        p.Bandwidth = p.BandwidthValid;        % ramp 时长缺失，只能用有效带宽顶替（仅影响 centerFreq）
+        fprintf('警告：waveform_cfg 缺 ramp_end_time，Bandwidth 退化为有效带宽\n');
+    else
+        p.Bandwidth = slope * rampEnd;         % 扫频带宽：整个 ramp 的带宽
+    end
     p.centerFreq = f0 + p.Bandwidth / 2;
     p.lambda = p.c / p.centerFreq;
     p.txAntenna = ones(1, numTx);

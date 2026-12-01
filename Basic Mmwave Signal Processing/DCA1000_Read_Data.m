@@ -1,55 +1,40 @@
 function data_radar=DCA1000_Read_Data(fname)
+% 读取 DCA1000 采集的原始 ADC 数据
+% 输入：fname - .bin 文件路径
+% 输出：data_radar - Samples × Chirps × (txNum*rxNum) 的复数回波立方体
+%
+% 文件格式（int16）：每组 4 个 = [re(z1) re(z2) im(z1) im(z2)]，
+% 复数序列顺序 = chirp(慢时间) -> 虚拟通道(TX1RX1..TX3RX4) -> 采样点(快时间)
     global parameter;
     global frame;
-    
+
+    numCh    = parameter.txNum*parameter.rxNum;
+    perFrame = parameter.Samples*parameter.Chirps*numCh*2;   % 每帧 int16 个数
+
     %% 读取回波数据
     fid = fopen(fname,'rb');
-    %16bits，复数形式(I/Q两路)，4RX,3TX,有符号16bit
-    sdata = fread(fid,frame*parameter.Samples*parameter.Chirps*4*3*2,'int16');    
-    sdata = sdata((frame-1)*parameter.Samples*parameter.Chirps*4*3*2+1:frame*parameter.Samples*parameter.Chirps*4*3*2);
-
-    %% 1843+DCA1000
-    fileSize = size(sdata, 1);
-    lvds_data = zeros(1, fileSize/2);
-    count = 1;
-    for i=1:4:fileSize-5
-       lvds_data(1,count) = sdata(i) + 1i*sdata(i+2);
-       lvds_data(1,count+1) = sdata(i+1)+1i*sdata(i+3);
-       count = count + 2;
+    if fid < 0
+        error('无法打开 ADC 数据文件：%s', fname);
     end
-    lvds_data = reshape(lvds_data, parameter.Samples*parameter.txNum*parameter.rxNum, parameter.Chirps);
-    lvds_data = lvds_data.';
-    cdata = zeros(parameter.txNum*parameter.rxNum,parameter.Chirps*parameter.Samples);
-    for row = 1:parameter.txNum*parameter.rxNum
-      for i = 1: parameter.Chirps
-          cdata(row,(i-1)*parameter.Samples+1:i*parameter.Samples) = lvds_data(i,(row-1)*parameter.Samples+1:row*parameter.Samples);
-      end
-    end
+    sdata = fread(fid, frame*perFrame, 'int16');
     fclose(fid);
-    data_radar_1 = reshape(cdata(1,:),parameter.Samples,parameter.Chirps);   %TX1 RX1
-    data_radar_2 = reshape(cdata(2,:),parameter.Samples,parameter.Chirps);   %TX1 RX2
-    data_radar_3 = reshape(cdata(3,:),parameter.Samples,parameter.Chirps);   %TX1 RX3
-    data_radar_4 = reshape(cdata(4,:),parameter.Samples,parameter.Chirps);   %TX1 RX4
-    data_radar_5 = reshape(cdata(5,:),parameter.Samples,parameter.Chirps);   %TX2 RX1
-    data_radar_6 = reshape(cdata(6,:),parameter.Samples,parameter.Chirps);   %TX2 RX2
-    data_radar_7 = reshape(cdata(7,:),parameter.Samples,parameter.Chirps);   %TX2 RX3
-    data_radar_8 = reshape(cdata(8,:),parameter.Samples,parameter.Chirps);   %TX2 RX4
-    data_radar_9 = reshape(cdata(9,:),parameter.Samples,parameter.Chirps);   %TX3 RX1
-    data_radar_10 = reshape(cdata(10,:),parameter.Samples,parameter.Chirps);   %TX3 RX2
-    data_radar_11 = reshape(cdata(11,:),parameter.Samples,parameter.Chirps);   %TX3 RX3
-    data_radar_12 = reshape(cdata(12,:),parameter.Samples,parameter.Chirps);   %TX3 RX4
-    data_radar=[];            
-    data_radar(:,:,1)=data_radar_1; %三维雷达回波数据
-    data_radar(:,:,2)=data_radar_2;
-    data_radar(:,:,3)=data_radar_3;
-    data_radar(:,:,4)=data_radar_4;
-    data_radar(:,:,5)=data_radar_5;
-    data_radar(:,:,6)=data_radar_6;
-    data_radar(:,:,7)=data_radar_7;
-    data_radar(:,:,8)=data_radar_8;
-    data_radar(:,:,9)=data_radar_9;
-    data_radar(:,:,10)=data_radar_10;
-    data_radar(:,:,11)=data_radar_11;
-    data_radar(:,:,12)=data_radar_12;
 
+    if numel(sdata) < frame*perFrame
+        error('%s 只有 %d 个 int16，不足 %d 帧所需的 %d 个', ...
+              fname, numel(sdata), frame, frame*perFrame);
+    end
+    sdata = sdata((frame-1)*perFrame+1 : frame*perFrame);
+
+    %% 拆 I/Q：每 4 个 int16 复原一对交错复数
+    q  = reshape(sdata, 4, []);
+    z1 = complex(q(1,:), q(3,:));
+    z2 = complex(q(2,:), q(4,:));
+    lvds_data = reshape([z1; z2], 1, []);
+
+    %% 重排成 采样 × chirp × 通道
+    % 注意 reshape 的维度顺序：column-major 下第 1 维变化最快，
+    % 而列内顺序是「采样最快、其次通道」，所以采样必须是 reshape 的第 2 维（紧跟 chirp 之后被切分）
+    lvds_data = reshape(lvds_data, parameter.Samples*numCh, parameter.Chirps);
+    T = reshape(lvds_data.', parameter.Chirps, parameter.Samples, numCh);  % chirp × 采样 × 通道
+    data_radar = permute(T, [2 1 3]);                                      % 采样 × chirp × 通道
 end
