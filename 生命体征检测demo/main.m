@@ -117,14 +117,14 @@ end
 angle_fft_last = angle_fft(:,max_num);
 
 %% 进行相位解缠  phase unwrapping(手动解)，自动解可以采用MATLAB自带的函数unwrap()
-n = 1;
-for i = 1+1:numChirps
+% 等价于 unwrap()：前提是相邻两点真实相位跳变 < pi。
+% （原代码里的计数器 n 在循环后从未被使用，属死变量，已删除）
+for i = 2:numChirps
     diff = angle_fft_last(i) - angle_fft_last(i-1);
     if diff > pi
         angle_fft_last(i:end) = angle_fft_last(i:end) - 2*pi;
-        n = n + 1;
     elseif diff < -pi
-        angle_fft_last(i:end) = angle_fft_last(i:end) + 2*pi;  
+        angle_fft_last(i:end) = angle_fft_last(i:end) + 2*pi;
     end
 end
 
