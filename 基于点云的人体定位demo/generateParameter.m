@@ -1,4 +1,9 @@
 % 参数设置
+% 【同源说明】本档案与其余三份**不同源**，是另一套配置：
+%   76.5 GHz / Tr 10µs（无 Idle，Tr 即 chirp 周期）/ 256 采样 @25.6MHz / 512 chirp / Slope 30e12
+%   -> dR 0.5 m, dV 0.3822 m/s, Rmax 128 m；另有 doaMethod 与 target 目标表，无 angleBin / numCPI
+% 其余三份（Basic、IWR1843+DCA1000、基于热力图）是同一套 77 GHz 配置。
+% 四份档案的对照表见 LessonLearn/2026-12-01_毫米波雷达教程仓踩坑_格式与算法陷阱汇编.md 的「十、参数档案对照」。
 function parameter = generateParameter()
  
     parameter.c = 3e8;             %光速

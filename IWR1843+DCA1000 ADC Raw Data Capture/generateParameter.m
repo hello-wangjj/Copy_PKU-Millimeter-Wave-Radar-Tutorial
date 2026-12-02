@@ -1,4 +1,11 @@
 %% 雷达参数设置
+% 【同源说明】本档案与 Basic Mmwave Signal Processing/generateParameter.m 的 'sim1843' 逐字段相同，
+% 唯一实质差异是 Tc 的取法（有意保留，因为本目录读的是另一份 adc_data.bin）：
+%   Tc = Tr + Idle_time = 160 µs   （Basic 为 txNum*TcSlot = 480 µs）
+%   -> dV = 0.0940 m/s            （Basic 为 0.0313 m/s，差 3 倍）
+%   哪个对取决于采集时是否开 3TX TDM；本仓没有该采集配置的记录，改动前必须先确认。
+% 与 基于热力图的人体定位demo/generateParameter.m 完全一致；对照表见
+% LessonLearn/2026-12-01_毫米波雷达教程仓踩坑_格式与算法陷阱汇编.md 的「十、参数档案对照」。
 function parameter = generateParameter()
  
     parameter.c = 3e8;                                  %光速

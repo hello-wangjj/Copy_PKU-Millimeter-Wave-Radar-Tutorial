@@ -1,4 +1,9 @@
 %% 雷达参数设置
+% 【同源说明】本档案与 IWR1843+DCA1000 ADC Raw Data Capture/generateParameter.m 完全相同，
+% 二者又都与 Basic Mmwave Signal Processing 的 'sim1843' 逐字段相同，唯一实质差异是 Tc：
+%   Tc = Tr + Idle_time = 160 µs   （Basic 为 txNum*TcSlot = 480 µs）-> dV 0.0940 vs 0.0313 m/s
+%   哪个对取决于采集时是否开 3TX TDM；本仓没有该采集配置的记录，改动前必须先确认。
+% 四份档案的对照表见 LessonLearn/2026-12-01_毫米波雷达教程仓踩坑_格式与算法陷阱汇编.md 的「十、参数档案对照」。
 function parameter = generateParameter()
  
     parameter.c = 3e8;                                  %光速
